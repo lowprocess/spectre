@@ -88,6 +88,31 @@ The two LC filters and the diplexer are ideal prototypes in the simulation.
 The interdigital band-pass is the one that needs work: mom25d's tuning left
 it with 1 dB of ripple and a 5 dB return loss in band.
 
+### With bought filters
+
+![block diagram with bought filters](block_diagram_cots.svg)
+
+The same chain with every printed filter replaced by a part
+(`python make_block_diagram.py --cots`). **Not simulated**: the figures are
+data sheet values read from search summaries, mostly typical, and want
+checking against the makers' S-parameter files, which go in `data/`.
+
+| where | part | data sheet figures | against the printed filter |
+|---|---|---|---|
+| L1 input | 2x LFCN-2250+ | to 2.29 GHz; 30 dB minimum each at 3-5 GHz | unchanged |
+| L2 input | 2x LFCG-2850+ | 45 dB typical each, frequencies not known | open: has to stop 3.4-3.6 GHz by 40 dB; otherwise the printed band-pass stays |
+| image low-pass | LFCG-3400+ then LFCN-3800+ | 40 dB typical 5-8.5 GHz, 25 dB to 15 GHz; plus about 30 dB 5.7-8.3 GHz | about the same over 7.0-9.9 GHz |
+| after the IF1 amplifier | LFCN-3800+ | to 3.9 GHz; about 30 dB 5.7-8.3 GHz | less is needed: the BAW filter has no pass band at 6.4 GHz |
+| first IF | Qorvo QPQ3500 (BAW) | 3.4-3.6 GHz, 2.25 dB typical; 43 dB typical at 3.2-3.305 GHz, 37 dB at 3.68-4.18 GHz | better; 2.0 x 1.6 mm, not 36 x 21 mm |
+| H1 input | HFCN-2700+ then LFCN-4400+ | under 1.3 dB from 3.0 GHz, 20 dB at 1.8 GHz, 40 dB at 1.5 GHz; 20 dB minimum from 6.7 GHz, 30 dB typical 6.28-9.8 GHz | above the band about the same; below it worse (20 dB at 1.8 GHz, was 41 dB at 2.0 GHz) |
+| H2 input | BFCN-5540+ then LFCN-6400+ | 4.62-6.64 GHz, 1.2 dB, 22 dB below, 30 dB above; 30 dB typical 7.77-10.2 GHz | similar above; 10 to 15 dB less below |
+
+What it changes: the first IF moves to 3.5 GHz, the middle of the BAW
+filter, so the low band ends at 2.9 GHz and the high band starts there; the
+H1/H2 split moves to 4.6 GHz; the high band is less protected at half the
+tuned frequency; and the board loses its largest filters. The schematic and
+the floorplan still show the printed version.
+
 ### What it gives up
 
 From [results/proposal/report.md](results/proposal/report.md).

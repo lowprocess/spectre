@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1392 840" role="img" aria-label="Block diagram: RF in, a step attenuator and a four-way band switch. The low band, in two filtered halves to 2.9 GHz, is up-converted in the first mixer to a 3.5 GHz first IF and comes down to 12 MHz in the second. The high band, in two preselected halves to 6.4 GHz, goes straight into the second mixer. A direct path under 15 MHz goes to the IF chain with no mixer. The 12 MHz IF is amplified, filtered and sampled at 40 MSPS by a 10 bit ADC, and an RP2350 sends the captures to a PC.">
+<style>
+svg { --bg: #f6f7f9; --surface: #ffffff; --fg: #17202b; --muted: #566273;
+      --line: #b9c2ce; --a: #1d6fd6; --b: #c2571a;
+      font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial,
+                   sans-serif; }
+@media (prefers-color-scheme: dark) {
+  svg { --bg: #12161c; --surface: #1b222b; --fg: #e6ebf1; --muted: #9aa6b4;
+        --line: #465263; --a: #5aa2f5; --b: #f0914d; } }
+.ground { fill: var(--bg); }
+
+.blk { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.blk.printed, .blk.check { stroke: var(--fg); stroke-dasharray: 4 3; }
+.mix { fill: var(--surface); stroke: var(--fg); stroke-width: 1.4; }
+.mixx { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+.t1 { fill: var(--fg); font-size: 11.5px; font-weight: 600; }
+.t2 { fill: var(--muted); font-size: 10.5px; }
+.lbl { fill: var(--fg); font-size: 12px; font-weight: 600; }
+.sec { fill: var(--muted); font-size: 10.5px; font-weight: 600;
+       letter-spacing: 0.09em; }
+.w, .wa, .wb, .wl, .wc { fill: none; stroke-width: 1.7;
+                         stroke-linejoin: round; }
+.w { stroke: var(--fg); } .hw { fill: var(--fg); }
+.wa { stroke: var(--a); } .hwa { fill: var(--a); }
+.wb { stroke: var(--b); } .hwb { fill: var(--b); }
+.wl { stroke: var(--muted); stroke-width: 1.3; } .hwl { fill: var(--muted); }
+.wc { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 4; }
+.hwc { fill: var(--muted); }
+</style>
+<rect width="1392" height="840" class="ground"/>
+<text x="24" y="30" class="sec" text-anchor="start">RF FRONT END</text>
+<circle cx="34" cy="331" r="5" class="mix"/>
+<text x="34" y="315" class="t1" text-anchor="middle">RF in</text>
+<text x="18" y="375" class="t2" text-anchor="start">0.1 MHz to</text>
+<text x="18" y="388" class="t2" text-anchor="start">6.4 GHz</text>
+<polyline points="39,331 58,331" class="w"/>
+<polygon points="64,331 56,334.6 56,327.4" class="hw"/>
+<rect x="64" y="305" width="80" height="52" rx="4" class="blk"/>
+<text x="104" y="322" class="t1" text-anchor="middle">DC block</text>
+<text x="104" y="335" class="t2" text-anchor="middle">+ ESD diode</text>
+<text x="104" y="348" class="t2" text-anchor="middle">ESD131</text>
+<polyline points="144,331 156,331" class="w"/>
+<polygon points="162,331 154,334.6 154,327.4" class="hw"/>
+<rect x="162" y="305" width="80" height="52" rx="4" class="blk"/>
+<text x="202" y="322" class="t1" text-anchor="middle">Attenuator</text>
+<text x="202" y="335" class="t2" text-anchor="middle">PE43704</text>
+<text x="202" y="348" class="t2" text-anchor="middle">0–31.75 dB</text>
+<polyline points="242,331 256,331" class="w"/>
+<polygon points="262,331 254,334.6 254,327.4" class="hw"/>
+<rect x="262" y="122" width="40" height="418" rx="4" class="blk"/>
+<text x="282" y="335" class="t1" text-anchor="middle" transform="rotate(-90 282 331)">SW1 · PE42540 SP4T · band select</text>
+<text x="310" y="116" class="lbl" text-anchor="start">L1 · 15 MHz–2.29 GHz</text>
+<polyline points="302,150 322,150" class="wa"/>
+<polygon points="328,150 320,153.6 320,146.4" class="hwa"/>
+<rect x="328" y="124" width="96" height="52" rx="4" class="blk"/>
+<text x="376" y="141" class="t1" text-anchor="middle">Low-pass</text>
+<text x="376" y="154" class="t2" text-anchor="middle">2× LFCN-2250+</text>
+<text x="376" y="167" class="t2" text-anchor="middle">2.3 GHz</text>
+<polyline points="424,150 442,150" class="wa"/>
+<polygon points="448,150 440,153.6 440,146.4" class="hwa"/>
+<text x="310" y="196" class="lbl" text-anchor="start">L2 · 2.29–2.9 GHz</text>
+<polyline points="302,230 322,230" class="wa"/>
+<polygon points="328,230 320,233.6 320,226.4" class="hwa"/>
+<rect x="328" y="204" width="96" height="52" rx="4" class="blk check"/>
+<text x="376" y="221" class="t1" text-anchor="middle">Low-pass</text>
+<text x="376" y="234" class="t2" text-anchor="middle">2× LFCG-2850+</text>
+<text x="376" y="247" class="t2" text-anchor="middle">2.85 GHz</text>
+<polyline points="424,230 442,230" class="wa"/>
+<polygon points="448,230 440,233.6 440,226.4" class="hwa"/>
+<rect x="448" y="126" width="40" height="128" rx="4" class="blk"/>
+<text x="468" y="194" class="t1" text-anchor="middle" transform="rotate(-90 468 190)">SW2</text>
+<polyline points="488,190 496,190" class="wa"/>
+<polygon points="502,190 494,193.6 494,186.4" class="hwa"/>
+<rect x="502" y="164" width="90" height="52" rx="4" class="blk"/>
+<text x="547" y="181" class="t1" text-anchor="middle">Low-pass</text>
+<text x="547" y="194" class="t2" text-anchor="middle">LFCG-3400+</text>
+<text x="547" y="207" class="t2" text-anchor="middle">+ LFCN-3800+</text>
+<polyline points="592,190 600,190" class="wa"/>
+<polygon points="606,190 598,193.6 598,186.4" class="hwa"/>
+<rect x="606" y="164" width="108" height="52" rx="4" class="blk"/>
+<text x="660" y="181" class="t1" text-anchor="middle">Preamp</text>
+<text x="660" y="194" class="t2" text-anchor="middle">TRF37D73</text>
+<text x="660" y="207" class="t2" text-anchor="middle">~+21 dB, or bypass</text>
+<polyline points="714,190 722,190" class="wa"/>
+<polygon points="728,190 720,193.6 720,186.4" class="hwa"/>
+<rect x="728" y="173" width="34" height="34" rx="4" class="blk"/>
+<text x="745" y="194" class="t2" text-anchor="middle">3 dB</text>
+<polyline points="762,190 770,190" class="wa"/>
+<polygon points="776,190 768,193.6 768,186.4" class="hwa"/>
+<circle cx="793" cy="190" r="17" class="mix"/>
+<path d="M782.8 179.8 L803.2 200.2 M782.8 200.2 L803.2 179.8" class="mixx"/>
+<text x="793" y="226" class="t1" text-anchor="middle">MIX1 · SIM-83+</text>
+<text x="793" y="239" class="t2" text-anchor="middle">in: IF port, out: RF port</text>
+<polyline points="810,190 818,190" class="wa"/>
+<polygon points="824,190 816,193.6 816,186.4" class="hwa"/>
+<rect x="824" y="164" width="80" height="52" rx="4" class="blk"/>
+<text x="864" y="181" class="t1" text-anchor="middle">IF1 amp</text>
+<text x="864" y="194" class="t2" text-anchor="middle">PMA3-83LN+</text>
+<text x="864" y="207" class="t2" text-anchor="middle">+21 dB</text>
+<polyline points="904,190 912,190" class="wa"/>
+<polygon points="918,190 910,193.6 910,186.4" class="hwa"/>
+<rect x="918" y="173" width="34" height="34" rx="4" class="blk"/>
+<text x="935" y="194" class="t2" text-anchor="middle">6 dB</text>
+<polyline points="952,190 960,190" class="wa"/>
+<polygon points="966,190 958,193.6 958,186.4" class="hwa"/>
+<rect x="966" y="164" width="90" height="52" rx="4" class="blk"/>
+<text x="1011" y="181" class="t1" text-anchor="middle">Low-pass</text>
+<text x="1011" y="194" class="t2" text-anchor="middle">LFCN-3800+</text>
+<text x="1011" y="207" class="t2" text-anchor="middle">3.9 GHz</text>
+<polyline points="1056,190 1064,190" class="wa"/>
+<polygon points="1070,190 1062,193.6 1062,186.4" class="hwa"/>
+<text x="1070" y="154" class="lbl" text-anchor="start">first IF 3.5 GHz</text>
+<rect x="1070" y="164" width="90" height="52" rx="4" class="blk"/>
+<text x="1115" y="181" class="t1" text-anchor="middle">Band-pass</text>
+<text x="1115" y="194" class="t2" text-anchor="middle">QPQ3500 BAW</text>
+<text x="1115" y="207" class="t2" text-anchor="middle">3.4–3.6 GHz</text>
+<polyline points="1160,190 1176,190" class="wa"/>
+<polygon points="1182,190 1174,193.6 1174,186.4" class="hwa"/>
+<rect x="715" y="20" width="156" height="60" rx="4" class="blk"/>
+<text x="793" y="39" class="t1" text-anchor="middle">LO1 · LMX2572</text>
+<text x="793" y="52.5" class="t2" text-anchor="middle">f + 3.5 GHz: 3.5–6.4 GHz</text>
+<text x="793" y="66.5" class="t2" text-anchor="middle">buffer: PMA3-83LN+</text>
+<polyline points="793,80 793,167" class="wl"/>
+<polygon points="793,173 789.4,165 796.6,165" class="hwl"/>
+<polyline points="302,390 322,390" class="wb"/>
+<polygon points="328,390 320,393.6 320,386.4" class="hwb"/>
+<rect x="328" y="326" width="40" height="128" rx="4" class="blk"/>
+<text x="348" y="394" class="t1" text-anchor="middle" transform="rotate(-90 348 390)">SW3</text>
+<text x="392" y="318" class="lbl" text-anchor="start">H1 · 2.9–4.6 GHz</text>
+<polyline points="368,350 386,350" class="wb"/>
+<polygon points="392,350 384,353.6 384,346.4" class="hwb"/>
+<rect x="392" y="324" width="84" height="52" rx="4" class="blk"/>
+<text x="434" y="341" class="t1" text-anchor="middle">High-pass</text>
+<text x="434" y="354" class="t2" text-anchor="middle">HFCN-2700+</text>
+<text x="434" y="367" class="t2" text-anchor="middle">from 2.9 GHz</text>
+<polyline points="476,350 486,350" class="wb"/>
+<polygon points="492,350 484,353.6 484,346.4" class="hwb"/>
+<rect x="492" y="324" width="84" height="52" rx="4" class="blk"/>
+<text x="534" y="341" class="t1" text-anchor="middle">Low-pass</text>
+<text x="534" y="354" class="t2" text-anchor="middle">LFCN-4400+</text>
+<text x="534" y="367" class="t2" text-anchor="middle">to 4.6 GHz</text>
+<polyline points="576,350 594,350" class="wb"/>
+<polygon points="600,350 592,353.6 592,346.4" class="hwb"/>
+<text x="392" y="398" class="lbl" text-anchor="start">H2 · 4.6–6.4 GHz</text>
+<polyline points="368,430 386,430" class="wb"/>
+<polygon points="392,430 384,433.6 384,426.4" class="hwb"/>
+<rect x="392" y="404" width="84" height="52" rx="4" class="blk"/>
+<text x="434" y="421" class="t1" text-anchor="middle">Band-pass</text>
+<text x="434" y="434" class="t2" text-anchor="middle">BFCN-5540+</text>
+<text x="434" y="447" class="t2" text-anchor="middle">4.62–6.64 GHz</text>
+<polyline points="476,430 486,430" class="wb"/>
+<polygon points="492,430 484,433.6 484,426.4" class="hwb"/>
+<rect x="492" y="404" width="84" height="52" rx="4" class="blk"/>
+<text x="534" y="421" class="t1" text-anchor="middle">Low-pass</text>
+<text x="534" y="434" class="t2" text-anchor="middle">LFCN-6400+</text>
+<text x="534" y="447" class="t2" text-anchor="middle">to 6.4 GHz</text>
+<polyline points="576,430 594,430" class="wb"/>
+<polygon points="600,430 592,433.6 592,426.4" class="hwb"/>
+<rect x="600" y="326" width="40" height="128" rx="4" class="blk"/>
+<text x="620" y="394" class="t1" text-anchor="middle" transform="rotate(-90 620 390)">SW4</text>
+<polyline points="640,390 662,390" class="wb"/>
+<polygon points="668,390 660,393.6 660,386.4" class="hwb"/>
+<rect x="668" y="364" width="104" height="52" rx="4" class="blk"/>
+<text x="720" y="381" class="t1" text-anchor="middle">Preamp</text>
+<text x="720" y="394" class="t2" text-anchor="middle">PMA3-83LN+</text>
+<text x="720" y="407" class="t2" text-anchor="middle">+21 dB, or bypass</text>
+<polyline points="772,390 1176,390" class="wb"/>
+<polygon points="1182,390 1174,393.6 1174,386.4" class="hwb"/>
+<rect x="1182" y="166" width="40" height="248" rx="4" class="blk"/>
+<text x="1202" y="294" class="t1" text-anchor="middle" transform="rotate(-90 1202 290)">SW5 · mixer 2 select</text>
+<polyline points="1222,290 1265,290" class="w"/>
+<polygon points="1271,290 1263,293.6 1263,286.4" class="hw"/>
+<circle cx="1288" cy="290" r="17" class="mix"/>
+<path d="M1277.8 279.8 L1298.2 300.2 M1277.8 300.2 L1298.2 279.8" class="mixx"/>
+<text x="1312" y="287" class="t1" text-anchor="start">MIX2</text>
+<text x="1312" y="300" class="t2" text-anchor="start">SIM-83+</text>
+<rect x="1234" y="136" width="136" height="74" rx="4" class="blk"/>
+<text x="1302" y="155" class="t1" text-anchor="middle">LO2 · LMX2572</text>
+<text x="1302" y="168.5" class="t2" text-anchor="middle">low band: 3.488 GHz</text>
+<text x="1302" y="182.5" class="t2" text-anchor="middle">high band: f ± 12 MHz</text>
+<text x="1302" y="196.5" class="t2" text-anchor="middle">buffer: PMA3-83LN+</text>
+<polyline points="1288,210 1288,267" class="wl"/>
+<polygon points="1288,273 1284.4,265 1291.6,265" class="hwl"/>
+<text x="58" y="640" class="sec" text-anchor="start">IF AND DIGITISER</text>
+<polyline points="1288,307 1288,770 40,770 40,690 58,690" class="w"/>
+<polygon points="64,690 56,693.6 56,686.4" class="hw"/>
+<text x="1276" y="762" class="lbl" text-anchor="end">second IF · 12 MHz centre, 7–17 MHz kept</text>
+<rect x="64" y="664" width="102" height="52" rx="4" class="blk"/>
+<text x="115" y="681" class="t1" text-anchor="middle">Diplexer</text>
+<text x="115" y="694" class="t2" text-anchor="middle">LC, 30 MHz</text>
+<text x="115" y="707" class="t2" text-anchor="middle">HP arm to 50 Ω</text>
+<polyline points="166,690 256,690" class="w"/>
+<polygon points="262,690 254,693.6 254,686.4" class="hw"/>
+<polyline points="282,540 282,556" class="wb"/>
+<polygon points="282,562 278.4,554 285.6,554" class="hwb"/>
+<rect x="234" y="562" width="96" height="44" rx="4" class="blk"/>
+<text x="282" y="581" class="t1" text-anchor="middle">Low-pass</text>
+<text x="282" y="594" class="t2" text-anchor="middle">LC, 30 MHz</text>
+<text x="340" y="581" class="lbl" text-anchor="start">Direct · 0.1–15 MHz</text>
+<text x="340" y="594" class="t2" text-anchor="start">no mixer: the ADC samples it</text>
+<polyline points="282,606 282,658" class="wb"/>
+<polygon points="282,664 278.4,656 285.6,656" class="hwb"/>
+<rect x="262" y="664" width="40" height="52" rx="4" class="blk"/>
+<text x="282" y="694" class="t1" text-anchor="middle">SW6</text>
+<polyline points="302,690 318,690" class="w"/>
+<polygon points="324,690 316,693.6 316,686.4" class="hw"/>
+<rect x="324" y="664" width="92" height="52" rx="4" class="blk"/>
+<text x="370" y="681" class="t1" text-anchor="middle">IF amp</text>
+<text x="370" y="694" class="t2" text-anchor="middle">LMH6629</text>
+<text x="370" y="707" class="t2" text-anchor="middle">+26 dB</text>
+<polyline points="416,690 432,690" class="w"/>
+<polygon points="438,690 430,693.6 430,686.4" class="hw"/>
+<rect x="438" y="664" width="92" height="52" rx="4" class="blk"/>
+<text x="484" y="681" class="t1" text-anchor="middle">Attenuator</text>
+<text x="484" y="694" class="t2" text-anchor="middle">PE43711</text>
+<text x="484" y="707" class="t2" text-anchor="middle">0–31.75 dB</text>
+<polyline points="530,690 546,690" class="w"/>
+<polygon points="552,690 544,693.6 544,686.4" class="hw"/>
+<rect x="552" y="664" width="92" height="52" rx="4" class="blk"/>
+<text x="598" y="681" class="t1" text-anchor="middle">Anti-alias LPF</text>
+<text x="598" y="694" class="t2" text-anchor="middle">LC elliptic, N=9</text>
+<text x="598" y="707" class="t2" text-anchor="middle">17.5 MHz</text>
+<polyline points="644,690 660,690" class="w"/>
+<polygon points="666,690 658,693.6 658,686.4" class="hw"/>
+<rect x="666" y="664" width="92" height="52" rx="4" class="blk"/>
+<text x="712" y="681" class="t1" text-anchor="middle">IF amp</text>
+<text x="712" y="694" class="t2" text-anchor="middle">LMH6629</text>
+<text x="712" y="707" class="t2" text-anchor="middle">+26 dB</text>
+<polyline points="758,690 774,690" class="w"/>
+<polygon points="780,690 772,693.6 772,686.4" class="hw"/>
+<rect x="780" y="664" width="92" height="52" rx="4" class="blk"/>
+<text x="826" y="681" class="t1" text-anchor="middle">ADC driver</text>
+<text x="826" y="694" class="t2" text-anchor="middle">THS4541</text>
+<text x="826" y="707" class="t2" text-anchor="middle">+6 dB, diff.</text>
+<polyline points="872,690 888,690" class="w"/>
+<polygon points="894,690 886,693.6 886,686.4" class="hw"/>
+<rect x="894" y="664" width="92" height="52" rx="4" class="blk"/>
+<text x="940" y="681" class="t1" text-anchor="middle">ADC</text>
+<text x="940" y="694" class="t2" text-anchor="middle">SD9609-40</text>
+<text x="940" y="707" class="t2" text-anchor="middle">10 bit, 40 MSPS</text>
+<polyline points="986,690 1002,690" class="w"/>
+<polygon points="1008,690 1000,693.6 1000,686.4" class="hw"/>
+<text x="997" y="734" class="t2" text-anchor="middle">10-bit</text>
+<rect x="1008" y="664" width="92" height="52" rx="4" class="blk"/>
+<text x="1054" y="681" class="t1" text-anchor="middle">RP2350B</text>
+<text x="1054" y="694" class="t2" text-anchor="middle">PIO capture</text>
+<text x="1054" y="707" class="t2" text-anchor="middle">FFT, control</text>
+<polyline points="1100,690 1116,690" class="w"/>
+<polygon points="1122,690 1114,693.6 1114,686.4" class="hw"/>
+<text x="1111" y="734" class="t2" text-anchor="middle">USB</text>
+<rect x="1122" y="664" width="92" height="52" rx="4" class="blk"/>
+<text x="1168" y="681" class="t1" text-anchor="middle">PC</text>
+<text x="1168" y="694" class="t2" text-anchor="middle">sweep, stitching</text>
+<text x="1168" y="707" class="t2" text-anchor="middle">display</text>
+<rect x="873.2" y="586" width="133.6" height="40" rx="4" class="blk"/>
+<text x="940" y="604" class="t1" text-anchor="middle">ECS-2520MV 40 MHz</text>
+<text x="940" y="617" class="t2" text-anchor="middle">+ LMK1C1104 fan-out</text>
+<polyline points="940,626 940,658" class="wc"/>
+<polygon points="940,664 936.4,656 943.6,656" class="hwc"/>
+<polyline points="1006.8,606 1054,606 1054,658" class="wc"/>
+<polygon points="1054,664 1050.4,656 1057.6,656" class="hwc"/>
+<text x="861.2" y="604" class="t2" text-anchor="end">also the reference of LO1 and LO2</text>
+<text x="861.2" y="617" class="t2" text-anchor="end">(10 and 2 MHz phase detectors, integer-N)</text>
+<text x="1068" y="604" class="t2" text-anchor="start">SPI: LOs, attenuators</text>
+<text x="1068" y="617" class="t2" text-anchor="start">GPIO: switches, preamps</text>
+<rect x="24" y="808" width="26" height="16" rx="3" class="blk check"/>
+<text x="58" y="820" class="t2" text-anchor="start">fit not confirmed: needs the part's S-parameters</text>
+<text x="356.8" y="820" class="t2" text-anchor="start">every block is a bought part; LC filters are discrete 0402 and 1008 parts.  SW2 to SW6 and the preamp bypasses: PE42520</text>
+</svg>
