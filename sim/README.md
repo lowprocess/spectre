@@ -11,7 +11,7 @@ it. It holds two designs, on the same part models and the same tests:
 
 ```bash
 pip install numpy scipy scikit-rf matplotlib
-python sim/run.py --design proposal    # the proposal: every case, 2.5 minutes
+python sim/run.py --design proposal    # the proposal: every case, 3 minutes
 python sim/run.py                      # the board's chain
 python sim/run.py compare              # one against the other
 python -m pytest sim/test_sasim.py
@@ -145,6 +145,48 @@ From [results/proposal/report.md](results/proposal/report.md).
   (LMX2572, integer-N from 10 and 2 MHz phase detectors).
 - **Nine microwave switches and eight printed filters**: more board than the
   drawing's.
+
+### Across the bands
+
+`python sim/run.py bands --design proposal`: the noise floor at every
+20 MHz, a -60 dBm tone in every band swept over the whole range, and the
+change from each band to the next. Input attenuator at 0 dB.
+
+![noise floor across the bands](results/proposal/bands_floor.png)
+
+| change | at | preamps | floor below, dBm/Hz | floor above, dBm/Hz | step, dB |
+|---|---|---|---|---|---|
+| direct to L1 | 15 MHz | bypassed | -162.0 | -152.0 | +10.0 |
+| direct to L1 | 15 MHz | in | -162.0 | -162.8 | -0.8 |
+| L1 to L2 | 2.295 GHz | either | -149.2 / -159.5 | -149.2 / -159.4 | +0.1 |
+| L2 to H1 (low to high band) | 3.005 GHz | bypassed | -149.4 | -150.5 | -1.1 |
+| L2 to H1 (low to high band) | 3.005 GHz | in | -159.5 | -162.4 | -2.9 |
+| H1 to H2 | 4.395 GHz | either | -149.2 / -161.1 | -149.4 / -161.2 | -0.1 |
+
+- **Low band to high band is a small step down, not up.** With the preamps
+  bypassed the low band has 16.2 dB of loss ahead of its first amplifier
+  (the 1.5 dB IF1 amplifier), the high band 14.7 dB ahead of its (the 8 dB
+  LMH6629): 21.9 against 22.7 dB by Friis. The low band then pays more for
+  the second mixer's image, which its 190 MHz first IF filter lets through,
+  and ends 1.1 dB the worse.
+- **With the preamps in the step is 2.9 dB**, because the high band's
+  preamp has the lower noise figure (1.5 dB against the TRF37D73's 3.2 dB)
+  and less gain is taken back out after it.
+- **The largest step is at 15 MHz**, preamps bypassed: the direct band has
+  no mixer in it and is 10 dB quieter than the low band above it.
+- **Within a band the floor rises with frequency**, 3 dB over L1 and 2.8 dB
+  over H2, and ripples by 2 dB across L2 with its band-pass.
+- **The spectrum is the same in every band.** The 18 tones read within
+  0.2 dB of their level in all five, and nothing else stands 15 dB over the
+  floor with either preamp setting.
+
+![a tone in every band](results/proposal/bands_spectrum.png)
+
+![round 3 GHz](results/proposal/bands_change.png)
+
+The traces show the peak of each screen column, which sits about 9 dB over
+the trace's median (-113 dBm bypassed, -123 dBm with the preamps, in a
+19.6 kHz bin).
 
 ## The proposal against the board's chain
 

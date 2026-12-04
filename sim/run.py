@@ -662,6 +662,248 @@ def case_full(sa, rep, a):
     rep.figure(fig, "full.png", "Full sweep")
 
 
+def bands_of(sa):
+    """[name, from, to] of each of the analyzer's bands, in input
+    frequency."""
+    out = []
+    for fc in sa.centres(0.0, sa.top):
+        b = sa.band(fc)
+        lo_, hi_ = max(fc - sa.step / 2, 0.0), min(fc + sa.step / 2, sa.top)
+        if out and out[-1][0] == b:
+            out[-1][2] = hi_
+        else:
+            out.append([b, lo_, hi_])
+    return out
+
+
+_BUDGET = None
+
+
+def _budget_at(f):
+    return _BUDGET.budget(f)[1]
+
+
+def budgets(sa, freqs):
+    """The budget's summary at each frequency, on all the cores."""
+    import multiprocessing as mp
+    global _BUDGET
+    _BUDGET = sa
+    with mp.get_context("fork").Pool(min(os.cpu_count() or 1, 8)) as pool:
+        return pool.map(_budget_at, [float(f) for f in freqs], chunksize=4)
+
+
+def case_bands(sa, rep, a):
+    from sasim import backend
+    bands = bands_of(sa)
+    rep.say("## Across the bands")
+    rep.say()
+    rep.say("The noise floor and the spectrum over the whole range, and "
+            "what changes where one band hands over to the next.  Input "
+            "attenuator at 0 dB, IF attenuator at each band's trim.")
+    rep.say()
+    states = [("preamps bypassed", sa.like(att_db=0.0, preamp=False)),
+              ("preamps in", sa.like(att_db=0.0, preamp=True))]
+    # ---- the budget along the range
+    grid = []
+    for b, f0, f1 in bands:
+        if f1 - f0 <= 2 * sa.step:
+            grid += list(np.linspace(max(f0, 1 * MHZ), f1 - 1 * MHZ, 4))
+        else:
+            cs = [c for c in sa.centres(f0 + sa.step / 2, f1 - sa.step / 2)
+                  if c <= sa.top]
+            grid += sorted(set(cs[::2] + [cs[0], cs[-1]]))
+    grid = np.array(grid)
+    which = np.array([sa.band(sa.centres(f, f)[0]) for f in grid])
+    summ = {name: budgets(x, grid) for name, x in states}
+
+    def col(name, key):
+        return np.array([q[key] for q in summ[name]])
+
+    enbw = backend.spectrum(np.zeros(sa.nfft), sa.adc.bits, sa.adc.fs)[2]
+    # ---- the spectrum: the same tone in every band
+    level = -60.0
+    comb = [3.3 * MHZ]
+    for b, f0, f1 in bands[1:]:
+        n = max(2, int(round((f1 - f0) / (500 * MHZ))) + 1)
+        comb += [round(f / (10 * MHZ)) * 10 * MHZ + 3.3 * MHZ
+                 for f in np.linspace(f0 + 60 * MHZ, f1 - 60 * MHZ, n)]
+    sig = [Signal(f, level) for f in comb]
+    t0 = time.time()
+    traces = {}
+    for name, x in states:
+        f, p, clip = x.sweep(sig, 0.1 * MHZ, sa.top)
+        traces[name] = (f, p, clip)
+    took = time.time() - t0
+
+    rows = []
+    for b, f0, f1 in bands:
+        for name, x in states:
+            m = which == b
+            d, nf = col(name, "danl_dbm_hz")[m], col(name, "nf_effective")[m]
+            fs_ = col(name, "adc_full_scale_dbm")[m]
+            f, p, _ = traces[name]
+            inb = (f >= f0) & (f < f1)
+            rows.append((b, "%s to %s" % (_freq(f0), _freq(f1)), name,
+                         "%.1f to %.1f" % (d.min(), d.max()),
+                         "%.1f to %.1f" % (nf.min(), nf.max()),
+                         "%.1f" % float(np.median(p[inb])),
+                         "%.1f to %.1f" % (fs_.min(), fs_.max())))
+    rep.table(["band", "input", "", "noise floor, dBm/Hz",
+               "noise figure, dB", "trace floor, dBm",
+               "largest signal (ADC full scale), dBm"], rows)
+    rep.say("The trace floor is the median of the swept trace: the noise "
+            "in one FFT bin (%.1f kHz noise bandwidth, %.1f dB over 1 Hz), "
+            "less about 4.6 dB because each step keeps the lower of two "
+            "captures." % (enbw / 1e3, 10 * np.log10(enbw)))
+    rep.say()
+
+    # ---- what happens at each change of band
+    rows = []
+    for (b0, _, edge), (b1, _, _) in zip(bands, bands[1:]):
+        for name, x in states:
+            below = col(name, "danl_dbm_hz")[which == b0][-1]
+            above = col(name, "danl_dbm_hz")[which == b1][0]
+            g0 = col(name, "gain_to_adc")[which == b0][-1]
+            g1 = col(name, "gain_to_adc")[which == b1][0]
+            rows.append(("%s to %s" % (b0, b1), _freq(edge), name,
+                         "%.1f" % below, "%.1f" % above,
+                         "%+.1f" % (above - below), "%+.1f" % (g1 - g0)))
+    rep.table(["change", "at", "", "floor below, dBm/Hz",
+               "floor above, dBm/Hz", "step, dB",
+               "gain to the ADC changes by, dB"], rows)
+    rep.say("The gain change is taken out by the amplitude calibration; "
+            "the floor's step is what stays on the screen.")
+    rep.say()
+
+    # ---- why, at the low band to high band change
+    lows = [b for b in bands if sa.kinds.get(b[0]) == "superhet"]
+    highs = [b for b in bands if sa.kinds.get(b[0]) == "direct"]
+    if lows and highs:
+        edge = lows[-1][2]
+        rows = []
+        for name, x in states:
+            for side, f in (("low band, %s" % _freq(edge - sa.step),
+                             edge - sa.step),
+                            ("high band, %s" % _freq(edge + sa.step),
+                             edge + sa.step)):
+                stages, q = x.budget(f)
+                loss, first = 0.0, None
+                for r in stages:
+                    if r["gain"] > 3.0:
+                        first = r
+                        break
+                    loss += r["gain"]
+                rows.append((name, side, "%.1f" % -loss, first["stage"],
+                             "%.1f" % first["nf"], "%.1f" % q["nf_friis"],
+                             "%.1f" % q["nf_effective"]))
+        rep.say("### Low band to high band")
+        rep.say()
+        rep.table(["", "", "loss ahead of the first amplifier, dB",
+                   "that amplifier", "its noise figure, dB",
+                   "chain noise figure, dB", "with images and the ADC, dB"],
+                  rows)
+
+    # ---- the tones
+    rows = []
+    for s_ in sig:
+        b = sa.band(sa.centres(s_.f, s_.f)[0])
+        rows.append((_freq(s_.f), b) + tuple(
+            "%+.1f" % (reading(traces[name][0], traces[name][1], s_.f)
+                       - level) for name, _ in states))
+    rep.say("### A %.0f dBm tone in every band" % level)
+    rep.say()
+    rep.table(["tone", "band"] + ["reads off by, dB (%s)" % n
+                                  for n, _ in states], rows)
+    rows = []
+    for name, x in states:
+        f, p, clip = traces[name]
+        found = spurs(x, sig, f, p)
+        per = {}
+        for fs_, ps in found:
+            per.setdefault(x.band(x.centres(fs_, fs_)[0]), []).append(
+                (fs_, ps))
+        for b, _, _ in bands:
+            got = sorted(per.get(b, []), key=lambda t: -t[1])
+            rows.append((name, b, len(got),
+                         "; ".join("%.1f dBm at %s (%s)"
+                                   % (ps, _freq(fs_), why(x, sig, fs_, ps))
+                                   for fs_, ps in got[:2]) or "-"))
+    rep.say("Readings 15 dB or more over the local floor that are not the "
+            "tones, with two captures per step:")
+    rep.say()
+    rep.table(["", "band", "how many", "the largest"], rows)
+    rep.say("%d captures of %d samples, %.0f s of simulation."
+            % (4 * len(sa.centres(0.1 * MHZ, sa.top)), sa.nfft, took))
+    rep.say()
+
+    # ---- figures
+    plt = _plt()
+    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(9.5, 6.0), sharex=True,
+                                  gridspec_kw=dict(height_ratios=(3, 2),
+                                                   hspace=0.12))
+    for (name, _), c in zip(states, (C1, C2)):
+        for b, f0, f1 in bands:
+            m = which == b
+            wide = f1 - f0 > 2 * sa.step
+            for axis, key in ((ax, "danl_dbm_hz"),
+                              (ax2, "adc_full_scale_dbm")):
+                y = col(name, key)[m]
+                if wide:
+                    axis.plot(grid[m] / GHZ, y, color=c, lw=1.6,
+                              label=name if b == bands[-1][0] else None)
+                else:
+                    axis.plot([0.0], [y.mean()], "o", color=c, ms=5,
+                              clip_on=False, zorder=6)
+    for b, f0, f1 in bands:
+        if f0 > 0:
+            for axis in (ax, ax2):
+                axis.axvline(f0 / GHZ, color=AXIS, lw=0.8, zorder=1)
+        ax.annotate(b, ((f0 + f1) / 2 / GHZ if f1 - f0 > 2 * sa.step
+                        else 0.0, 1.0), xycoords=("data", "axes fraction"),
+                    xytext=(0, 4), textcoords="offset points", ha="center",
+                    fontsize=9, color=INK2)
+    ax.set_ylabel("noise floor, dBm/Hz")
+    ax.set_title("Noise floor across the bands, input attenuator 0 dB",
+                 pad=18)
+    ax2.set_ylabel("largest signal, dBm")
+    ax2.set_xlabel("input frequency, GHz  (the dot at 0 is the direct band, "
+                   "under 15 MHz)")
+    ax2.set_xlim(-0.05, sa.top / GHZ)
+    ax.legend(loc="center right")
+    rep.figure(fig, "bands_floor.png", "Noise floor across the bands")
+
+    def trace_fig(f0, f1, title, name_):
+        fig = spectrum_figure(
+            [(f[(f >= f0) & (f <= f1)], p[(f >= f0) & (f <= f1)], n)
+             for n, (f, p, _) in ((k, traces[k]) for k, _ in
+                                  reversed(states))], title)
+        ax = fig.axes[0]
+        for b, e0, e1 in bands:
+            if f0 < e0 < f1:
+                ax.axvline(e0 / (GHZ if f1 - f0 > 1.5 * GHZ else MHZ),
+                           color=AXIS, lw=0.8, zorder=1)
+            mid = (max(e0, f0) + min(e1, f1)) / 2
+            if e1 > f0 and e0 < f1 and e1 - e0 > 2 * sa.step:
+                ax.annotate(b, (mid / (GHZ if f1 - f0 > 1.5 * GHZ else MHZ),
+                                1.0), xycoords=("data", "axes fraction"),
+                            xytext=(0, 3), textcoords="offset points",
+                            ha="center", fontsize=9, color=INK2)
+        ax.set_title(title, pad=16)
+        rep.figure(fig, name_, title)
+
+    trace_fig(0.1 * MHZ, sa.top, "A %.0f dBm tone in every band, %d tones"
+              % (level, len(sig)), "bands_spectrum.png")
+    if lows and highs:
+        edge = lows[-1][2]
+        trace_fig(edge - 300 * MHZ, edge + 300 * MHZ,
+                  "Round the change from low band to high band, %s"
+                  % _freq(edge), "bands_change.png")
+
+
+def _freq(f):
+    return ("%.4g GHz" % (f / GHZ)) if f >= GHZ else ("%.4g MHz" % (f / MHZ))
+
+
 def case_strong(sa, rep, a):
     lv, fs = 0.0, 915.2 * MHZ
     att = 31.5 if sa.design == "board" else 31.75      # all there is
@@ -805,7 +1047,7 @@ CASES = dict(compare=case_compare, budget=case_budget, cw=case_cw,
              im3=case_im3, direct=case_direct,
              compression=case_compression, feedthrough=case_feedthrough,
              residuals=case_residuals, high=case_high, full=case_full,
-             strong=case_strong)
+             bands=case_bands, strong=case_strong)
 
 
 def main(argv=None):

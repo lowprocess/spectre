@@ -232,9 +232,96 @@ Readings 15 dB or more over the local floor that are not the signals: 8 with one
 | 24.00 | -79.3 | -95.4 | `alias of [1LO2-1[LO1 x1 leak]] at an IF of 32.0 MHz, through the anti-alias filter` |
 | 19.17 | -90.9 | -98.2 | the skirt of `alias of [3LO2-1[SIM-83+ IM3 [LO1 x1 leak],[1LO1-1[3.3 MHz]]]] at an IF of 92.7 MHz, through the anti-alias filter` |
 
-1923 captures of 4096 samples, 31 s of simulation.
+1923 captures of 4096 samples, 29 s of simulation.
 
 ![Full sweep](full.png)
+
+## Across the bands
+
+The noise floor and the spectrum over the whole range, and what changes where one band hands over to the next.  Input attenuator at 0 dB, IF attenuator at each band's trim.
+
+| band | input |  | noise floor, dBm/Hz | noise figure, dB | trace floor, dBm | largest signal (ADC full scale), dBm |
+|---|---|---|---|---|---|---|
+| D | 0 MHz to 15 MHz | preamps bypassed | -162.1 to -162.0 | 11.9 to 12.0 | -120.8 | -36.4 to -36.1 |
+| D | 0 MHz to 15 MHz | preamps in | -162.1 to -162.0 | 11.9 to 12.0 | -120.8 | -36.4 to -36.1 |
+| L1 | 15 MHz to 2.295 GHz | preamps bypassed | -152.3 to -149.2 | 21.7 to 24.8 | -112.9 | -27.3 to -24.5 |
+| L1 | 15 MHz to 2.295 GHz | preamps in | -162.8 to -159.5 | 11.2 to 14.5 | -123.3 | -38.3 to -32.6 |
+| L2 | 2.295 GHz to 3.005 GHz | preamps bypassed | -150.7 to -148.5 | 23.3 to 25.5 | -111.2 | -26.0 to -23.7 |
+| L2 | 2.295 GHz to 3.005 GHz | preamps in | -160.9 to -158.7 | 13.1 to 15.3 | -121.3 | -33.9 to -31.3 |
+| H1 | 3.005 GHz to 4.395 GHz | preamps bypassed | -150.8 to -149.2 | 23.2 to 24.8 | -111.8 | -25.1 to -23.7 |
+| H1 | 3.005 GHz to 4.395 GHz | preamps in | -162.6 to -161.1 | 11.4 to 12.9 | -123.7 | -37.0 to -35.4 |
+| H2 | 4.395 GHz to 6.4 GHz | preamps bypassed | -149.6 to -146.8 | 24.4 to 27.2 | -110.3 | -24.0 to -21.5 |
+| H2 | 4.395 GHz to 6.4 GHz | preamps in | -161.4 to -158.6 | 12.6 to 15.4 | -122.1 | -35.7 to -32.7 |
+
+The trace floor is the median of the swept trace: the noise in one FFT bin (19.6 kHz noise bandwidth, 42.9 dB over 1 Hz), less about 4.6 dB because each step keeps the lower of two captures.
+
+| change | at |  | floor below, dBm/Hz | floor above, dBm/Hz | step, dB | gain to the ADC changes by, dB |
+|---|---|---|---|---|---|---|
+| D to L1 | 15 MHz | preamps bypassed | -162.0 | -152.0 | +10.0 | -8.8 |
+| D to L1 | 15 MHz | preamps in | -162.0 | -162.8 | -0.8 | +2.2 |
+| L1 to L2 | 2.295 GHz | preamps bypassed | -149.2 | -149.2 | +0.1 | -0.1 |
+| L1 to L2 | 2.295 GHz | preamps in | -159.5 | -159.4 | +0.1 | -0.1 |
+| L2 to H1 | 3.005 GHz | preamps bypassed | -149.4 | -150.5 | -1.1 | +0.1 |
+| L2 to H1 | 3.005 GHz | preamps in | -159.5 | -162.4 | -2.9 | +5.1 |
+| H1 to H2 | 4.395 GHz | preamps bypassed | -149.2 | -149.4 | -0.1 | +0.1 |
+| H1 to H2 | 4.395 GHz | preamps in | -161.1 | -161.2 | -0.1 | +0.1 |
+
+The gain change is taken out by the amplitude calibration; the floor's step is what stays on the screen.
+
+### Low band to high band
+
+|  |  | loss ahead of the first amplifier, dB | that amplifier | its noise figure, dB | chain noise figure, dB | with images and the ADC, dB |
+|---|---|---|---|---|---|---|
+| preamps bypassed | low band, 2.995 GHz | 16.2 | IF1 amp PMA3-83LN+ | 1.5 | 21.9 | 24.6 |
+| preamps bypassed | high band, 3.015 GHz | 14.7 | LMH6629 #1 (26 dB) | 8.0 | 22.7 | 23.7 |
+| preamps in | low band, 2.995 GHz | 6.4 | low band preamp TRF37D73 | 3.2 | 10.7 | 14.5 |
+| preamps in | high band, 3.015 GHz | 5.9 | high band preamp PMA3-83LN+ | 1.5 | 8.4 | 11.6 |
+
+### A -60 dBm tone in every band
+
+| tone | band | reads off by, dB (preamps bypassed) | reads off by, dB (preamps in) |
+|---|---|---|---|
+| 3.3 MHz | D | -0.0 | -0.0 |
+| 83.3 MHz | L1 | -0.2 | -0.2 |
+| 513.3 MHz | L1 | -0.2 | -0.2 |
+| 943.3 MHz | L1 | -0.2 | -0.2 |
+| 1.373 GHz | L1 | -0.2 | -0.2 |
+| 1.803 GHz | L1 | -0.2 | -0.2 |
+| 2.243 GHz | L1 | -0.2 | -0.2 |
+| 2.363 GHz | L2 | -0.2 | -0.2 |
+| 2.943 GHz | L2 | -0.2 | -0.2 |
+| 3.063 GHz | H1 | -0.2 | -0.1 |
+| 3.493 GHz | H1 | -0.2 | -0.2 |
+| 3.913 GHz | H1 | -0.2 | -0.2 |
+| 4.343 GHz | H1 | -0.1 | -0.2 |
+| 4.463 GHz | H2 | -0.2 | -0.2 |
+| 4.933 GHz | H2 | -0.1 | -0.1 |
+| 5.403 GHz | H2 | -0.2 | -0.2 |
+| 5.873 GHz | H2 | -0.2 | -0.2 |
+| 6.343 GHz | H2 | -0.2 | -0.2 |
+
+Readings 15 dB or more over the local floor that are not the tones, with two captures per step:
+
+|  | band | how many | the largest |
+|---|---|---|---|
+| preamps bypassed | D | 0 | - |
+| preamps bypassed | L1 | 0 | - |
+| preamps bypassed | L2 | 0 | - |
+| preamps bypassed | H1 | 0 | - |
+| preamps bypassed | H2 | 0 | - |
+| preamps in | D | 0 | - |
+| preamps in | L1 | 0 | - |
+| preamps in | L2 | 0 | - |
+| preamps in | H1 | 0 | - |
+| preamps in | H2 | 0 | - |
+
+2564 captures of 4096 samples, 51 s of simulation.
+
+![Noise floor across the bands](bands_floor.png)
+
+![A -60 dBm tone in every band, 18 tones](bands_spectrum.png)
+
+![Round the change from low band to high band, 3.005 GHz](bands_change.png)
 
 ## One strong signal: 0 dBm at 915.2 MHz, attenuator 31.75 dB
 
